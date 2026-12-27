@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=75">
+<link rel="stylesheet" href="style.css?v=77">
 <script>
 /* Ouverture : au chargement, les éléments du premier écran entrent l'un après l'autre, une seule fois.
    « attend » les retient tant que l'accueil n'est pas prêt (police, icônes en verre, affiches des moniteurs) : la séquence ne part
@@ -39,28 +39,32 @@
   let parti = false;
   let montreA = 0;
   let avancement = 0; // part de ce qui est déjà arrivé, de 0 à 1
-  const montrer = () => { if (!parti) { montreA = performance.now(); racine.classList.add('charge'); } };
+  const montrer = () => { if (!parti) { montreA = performance.now(); racine.classList.add('charge'); avancer(cible); } };
   // Première ouverture du site dans cet onglet : l'écran de chargement habille l'attente, même courte.
   let premiere = true;
   try { premiere = !sessionStorage.getItem('ouvert'); sessionStorage.setItem('ouvert', '1'); } catch (e) {}
   // Ensuite (rechargement, retour sur la page) : il ne se montre que si l'attente dure. Presque tout est là au bout de 0,7 s :
   // on laisse encore un instant plutôt que de le montrer pour rien.
-  if (premiere) montrer(); else setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
 
-  // La barre et son pourcentage : la barre glisse en CSS, le chiffre la rattrape image par image.
+  // La barre et son pourcentage avancent ensemble, image par image. À la première visite, la barre ne dépasse pas
+  // une montée douce d'une seconde et demie (départ et arrivée à vitesse nulle) : on a le temps de voir le rendu se faire.
   let cible = 0.06, affiche = 0, compteur = 0;
   const avancer = (p) => {
     cible = p;
-    const jauge = document.getElementById('chargement');
-    if (jauge) jauge.style.setProperty('--p', p);
     if (!compteur) compteur = requestAnimationFrame(function compter() {
-      affiche += (cible - affiche) * 0.09;
+      const jauge = document.getElementById('chargement');
       const sortie = document.getElementById('chargement-pct');
+      const t = montreA ? Math.min(1, (performance.now() - montreA) / 1500) : 0;
+      const vise = Math.min(cible, premiere ? t * t * (3 - 2 * t) : 1);
+      affiche += (vise - affiche) * 0.2;
+      if (vise - affiche < 0.002) affiche = vise;
+      if (jauge) jauge.style.setProperty('--p', affiche.toFixed(4));
       if (sortie) sortie.textContent = Math.round(affiche * 100) + ' %';
-      compteur = Math.abs(cible - affiche) > 0.004 && racine.classList.contains('attend') ? requestAnimationFrame(compter) : 0;
-      if (!compteur && sortie) sortie.textContent = Math.round(cible * 100) + ' %';
+      compteur = affiche < 1 && racine.classList.contains('attend') ? requestAnimationFrame(compter) : 0;
     });
   };
+
+  if (premiere) montrer(); else setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
 
   const lancer = () => {
     racine.classList.remove('attend', 'charge');
@@ -88,8 +92,8 @@
       setTimeout(() => {
         jauge.classList.add('sort');
         if (essai !== 'sortie') setTimeout(lancer, 460);
-      }, 470);
-    }, Math.max(0, (premiere ? 650 : 400) - (performance.now() - montreA)));
+      }, Math.max(470, (premiere ? 1750 : 0) - (performance.now() - montreA)));
+    }, Math.max(0, (premiere ? 900 : 400) - (performance.now() - montreA)));
   };
 
   // Appelé en bas de page, une fois le contenu en place : attend ce que l'accueil affiche, puis lance la séquence.

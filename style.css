@@ -749,26 +749,26 @@ h1 span, .accroche span { display: inline-block; }
 .chargement { display: none; }
 .charge .chargement { display: grid; position: fixed; inset: 0; z-index: 60; place-items: center; pointer-events: none; }
 .chargement > span {
-  display: grid; grid-template-columns: 1fr auto; gap: 0.55rem 1rem; width: min(27rem, 100vw - 4rem);
-  font: 500 0.85rem/1 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: 0.04em; color: var(--doux);
+  display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 1rem; width: min(36rem, 100vw - 3rem);
+  font: 500 1rem/1 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; letter-spacing: 0.04em; color: var(--doux);
   animation: ch-entrer 0.5s var(--arrivee) backwards;
 }
 .chargement em { font-style: normal; }
 .chargement output { color: var(--encre); font-variant-numeric: tabular-nums; }
 .chargement b {
-  grid-column: 1 / -1; position: relative; height: 1.2rem; border-radius: 999px; overflow: hidden;
+  grid-column: 1 / -1; position: relative; height: 1.7rem; border-radius: 999px; overflow: hidden;
   background: var(--verre); border: 1px solid var(--verre-bord);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 1.6rem -0.3rem rgba(80, 130, 255, 0.55);
 }
 /* Le remplissage glisse dans la capsule, qui le coupe en arrondi : le contour reste entier à chaque image. */
 .chargement i {
-  position: absolute; inset: 2px; border-radius: 999px; overflow: hidden;
+  position: absolute; inset: 3px; border-radius: 999px; overflow: hidden;
 }
 .chargement i::before {
   content: ""; position: absolute; inset: 0; border-radius: 999px;
   background: linear-gradient(180deg, #dbe8ff, #8fb8ff 45%, #4f7dff);
   box-shadow: 0 0 0.9rem rgba(143, 184, 255, 0.9);
-  transform: translateX(calc((var(--p, 0.06) - 1) * 100%)); transition: transform 0.45s var(--glisse);
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
 }
 .chargement.sort > span { animation: ch-sortir 0.45s var(--depart) forwards; }
 @keyframes ch-entrer { from { opacity: 0; transform: scale(0.9); } }
