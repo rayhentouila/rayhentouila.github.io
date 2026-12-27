@@ -366,9 +366,10 @@ const piste = document.getElementById('piste');
 const timecode = document.getElementById('timecode');
 
 if (transport && piste) {
-  const liens = projets.map((p) => {
+  const liens = projets.map((p, rang) => {
     const a = document.createElement('a');
     a.href = `#${p.id}`;
+    a.style.setProperty('--n', rang); // son rang dans la piste, pour l'ouverture de la page
     a.textContent = p.dataset.court || p.querySelector('h3').textContent;
     a.title = p.querySelector('h3').textContent;
     piste.append(a);

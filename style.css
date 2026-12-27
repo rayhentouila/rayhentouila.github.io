@@ -735,6 +735,58 @@ div.planche:hover { border-color: var(--verre-bord); }
 @keyframes monter { from { translate: 0 calc(100% + 2rem); } }
 @keyframes descendre { to { translate: 0 calc(100% + 2rem); } }
 
+/* ==========================================================================
+   Ouverture de la page : une seule séquence, au chargement, sur le premier écran.
+   La barre descend, le nom monte, son cadre se tire, l'accroche suit, la timeline naît
+   d'un rond et se déroule, le multiviewer monte, puis les outils en verre naissent.
+   « attend » et « ouvre » sont posés sur <html> par le script en tête de page.
+   ========================================================================== */
+h1 span, .accroche span { display: inline-block; }
+.accroche span { display: block; }
+
+.attend .barre, .attend h1 span, .attend .accroche > *, .attend .transport, .attend .multiview,
+.attend .ouverture::before, .attend .ouverture::after { opacity: 0; }
+.attend .decor .flot { animation: none; scale: 0; }
+.attend .selection > .cadre { visibility: hidden; }
+
+@keyframes ouv-fondre { from { opacity: 0; } }
+@keyframes ouv-barre { from { translate: 0 -170%; } }
+@keyframes ouv-nom { from { opacity: 0; translate: 0 0.22em; filter: blur(14px); } }
+@keyframes ouv-monter { from { opacity: 0; translate: 0 0.7em; } }
+@keyframes ouv-bloc { from { opacity: 0; translate: 0 2.2rem; } }
+@keyframes ouv-tuile { from { opacity: 0; scale: 0.94; } }
+@keyframes ouv-poser { from { opacity: 0; translate: -0.6rem 0; } }
+@keyframes ouv-tirer { from { width: 0; height: 0; visibility: hidden; } }
+@keyframes ouv-poindre { from { transform: scale(0); } }
+/* La timeline : un rond parfait autour du bouton de lecture, né de rien, qui s'arrête, puis se déroule */
+@keyframes ouv-derouler {
+  0% { width: var(--rond); padding-left: 0.5rem; scale: 0; animation-timing-function: var(--arrivee); }
+  43% { width: var(--rond); padding-left: 0.5rem; scale: 1; animation-timing-function: var(--glisse); }
+  100% { width: var(--long); scale: 1; }
+}
+
+.ouvre .ouverture::before, .ouvre .ouverture::after { animation: ouv-fondre 1.4s var(--fondu) backwards; }
+.ouvre .barre { animation: ouv-barre 0.8s var(--arrivee) backwards; }
+.ouvre h1 span { animation: ouv-nom 0.9s 0.1s var(--arrivee) backwards; }
+.ouvre h1 span + span { animation-delay: 0.19s; }
+.ouvre .accroche > * { animation: ouv-monter 0.8s 0.4s var(--arrivee) backwards; }
+.ouvre .accroche > span { animation-delay: 0.5s; }
+.ouvre .selection > .cadre { animation: ouv-tirer 0.7s 0.75s var(--arrivee) backwards; }
+.ouvre .selection > .cadre b { animation: ouv-poindre 0.45s 1.15s var(--arrivee) backwards; }
+.ouvre .multiview { animation: ouv-bloc 0.9s 0.7s var(--arrivee) backwards; }
+.ouvre .tuile { animation: ouv-tuile 0.7s calc(0.85s + var(--k, 0) * 0.07s) var(--arrivee) backwards; }
+.tuile:nth-child(2) { --k: 1; } .tuile:nth-child(3) { --k: 2; } .tuile:nth-child(4) { --k: 3; } .tuile:nth-child(5) { --k: 4; }
+.ouvre .decor .flot { animation-delay: calc(0.95s + var(--i, 0) * 0.08s); }
+@media (min-width: 861px) {
+  .ouvre .transport:not(.ancre) { transform-origin: calc(var(--rond) / 2) 50%; animation: ouv-derouler 1.05s 0.5s backwards; }
+  .ouvre .transport:not(.ancre) .timecode { animation: ouv-fondre 0.5s 1.4s var(--fondu) backwards; }
+  .ouvre .transport:not(.ancre) .piste a { animation: ouv-poser 0.5s calc(1.5s + var(--n, 0) * 0.04s) var(--arrivee) backwards; }
+}
+@media (max-width: 860px) {
+  .ouvre .transport:not(.ancre) { animation: ouv-bloc 0.8s 0.55s var(--arrivee) backwards; }
+  .ouvre .transport:not(.ancre) .piste a { animation: ouv-poser 0.5s calc(0.8s + var(--n, 0) * 0.04s) var(--arrivee) backwards; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .transport.ancre, .transport.ancre.sort { animation: none; }

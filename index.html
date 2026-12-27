@@ -20,7 +20,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=71">
+<link rel="stylesheet" href="style.css?v=72">
+<script>
+/* Ouverture : au chargement, les éléments du premier écran entrent l'un après l'autre, une seule fois.
+   « attend » les retient le temps que la police arrive, « ouvre » lance la séquence (voir la fin de style.css).
+   Sans script, ou si l'on a demandé moins de mouvement, tout est là d'emblée. */
+(() => {
+  const racine = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calme\b/.test(location.search) || location.hash) return;
+  racine.classList.add('attend');
+  let parti = false;
+  const partir = () => {
+    if (parti) return;
+    parti = true;
+    racine.classList.remove('attend');
+    // Page rechargée plus bas : le premier écran n'est pas visible, rien à jouer.
+    if (scrollY > innerHeight * 0.5) return;
+    // La timeline naît d'un rond puis se déroule : on lui donne ses deux mesures.
+    const transport = document.getElementById('transport');
+    if (transport) {
+      racine.style.setProperty('--rond', transport.offsetHeight + 'px');
+      racine.style.setProperty('--long', transport.offsetWidth + 'px');
+    }
+    racine.classList.add('ouvre');
+    if (!/[?&]ouverture=pose\b/.test(location.search)) setTimeout(() => racine.classList.remove('ouvre'), 3200);
+  };
+  // Appelé en bas de page, une fois la timeline construite.
+  window.ouvrirLaPage = () => {
+    const police = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([police, new Promise((r) => setTimeout(r, 1200))]).then(partir);
+  };
+  // Filet de sécurité : quoi qu'il arrive, rien ne reste caché.
+  setTimeout(partir, 2600);
+})();
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -65,11 +98,11 @@
         <span class="flot nuancier" style="--x:75.500%;--y:47%;--p:26;--i:5"><i><b class="glace" style="--img:url(assets/outils-verre/nuancier.webp)"><span></span></b></i></span>
       </div>
       <div class="selection">
-        <h1>Rayhen Touila</h1>
+        <h1><span>Rayhen</span> <span>Touila</span></h1>
         <b></b><b></b><b></b><b></b>
       </div>
       <div class="accroche-rang">
-        <p class="accroche"><b>Monteur vidéo et motion designer.</b> Des rushs, une idée, et je ne lâche plus la timeline tant que ça ne claque pas.</p>
+        <p class="accroche"><b>Monteur vidéo et motion designer.</b> <span>Des rushs, une idée, et je ne lâche plus la timeline tant que ça ne claque pas.</span></p>
       </div>
 
       <!-- La page se lit comme une timeline : chaque clip est un projet, la tête de lecture suit le défilement -->
@@ -390,7 +423,8 @@
   <div class="visionneuse-page" id="visionneuse-page"></div>
 </dialog>
 
-<script src="main.js?v=43"></script>
+<script src="main.js?v=44"></script>
+<script>window.ouvrirLaPage && window.ouvrirLaPage();</script>
 <script src="outils.js?v=7" defer></script>
 <script type="module" src="clavier.js?v=3"></script>
 </body>
