@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=74">
+<link rel="stylesheet" href="style.css?v=75">
 <script>
 /* Ouverture : au chargement, les éléments du premier écran entrent l'un après l'autre, une seule fois.
    « attend » les retient tant que l'accueil n'est pas prêt (police, icônes en verre, affiches des moniteurs) : la séquence ne part
@@ -47,6 +47,21 @@
   // on laisse encore un instant plutôt que de le montrer pour rien.
   if (premiere) montrer(); else setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
 
+  // La barre et son pourcentage : la barre glisse en CSS, le chiffre la rattrape image par image.
+  let cible = 0.06, affiche = 0, compteur = 0;
+  const avancer = (p) => {
+    cible = p;
+    const jauge = document.getElementById('chargement');
+    if (jauge) jauge.style.setProperty('--p', p);
+    if (!compteur) compteur = requestAnimationFrame(function compter() {
+      affiche += (cible - affiche) * 0.09;
+      const sortie = document.getElementById('chargement-pct');
+      if (sortie) sortie.textContent = Math.round(affiche * 100) + ' %';
+      compteur = Math.abs(cible - affiche) > 0.004 && racine.classList.contains('attend') ? requestAnimationFrame(compter) : 0;
+      if (!compteur && sortie) sortie.textContent = Math.round(cible * 100) + ' %';
+    });
+  };
+
   const lancer = () => {
     racine.classList.remove('attend', 'charge');
     if (scrollY > innerHeight * 0.5) return finir();
@@ -67,7 +82,7 @@
     if (!montreA || !jauge) return lancer();
     // Sinon il finit son entrée, la barre va au bout, il sort, et la séquence part de l'arrêt.
     setTimeout(() => {
-      jauge.style.setProperty('--p', 1);
+      avancer(1);
       jauge.classList.add('plein');
       if (essai === 'plein') return;
       setTimeout(() => {
@@ -79,8 +94,8 @@
 
   // Appelé en bas de page, une fois le contenu en place : attend ce que l'accueil affiche, puis lance la séquence.
   window.ouvrirLaPage = () => {
-    const jauge = document.getElementById('chargement');
     const attentes = [];
+    avancer(0.06);
     // 1. Les polices du nom, de l'accroche et du timecode.
     if (document.fonts && document.fonts.load) {
       ['800 1em "Plus Jakarta Sans"', '400 1em "JetBrains Mono"', '500 1em "JetBrains Mono"'].forEach((p) => attentes.push(document.fonts.load(p, 'Rayhen Touila é 0')));
@@ -105,7 +120,7 @@
     sures.forEach((a) => a.then(() => {
       faites += 1;
       avancement = faites / sures.length;
-      if (jauge && !parti) jauge.style.setProperty('--p', 0.06 + 0.82 * faites / sures.length);
+      if (!parti) avancer(0.06 + 0.82 * faites / sures.length);
     }));
     Promise.all(sures).then(partir);
   };
@@ -121,8 +136,8 @@
 </script>
 </head>
 <body>
-<!-- Écran de chargement : deux images clés, et la barre qui va de l'une à l'autre. Il ne se montre que si l'accueil tarde à être prêt. -->
-<div class="chargement" id="chargement" aria-hidden="true"><span><i></i><b></b><b></b></span></div>
+<!-- Écran de chargement : une barre de rendu, comme à l'export d'un montage. -->
+<div class="chargement" id="chargement" aria-hidden="true"><span><em>Rendu en cours</em><output id="chargement-pct">0 %</output><b><i></i></b></span></div>
 
 <!-- Icônes d'outils : tracés du jeu Spectrum d'Adobe (@adobe/spectrum-css-workflow-icons 5.0.0, licence Apache 2.0, voir NOTICE.txt),
      extrudés et rendus en verre chromé dans Blender. Chaque fichier de assets/outils-verre/ contient trois éclairages côte à côte (lumière à gauche, au centre, à droite). -->
