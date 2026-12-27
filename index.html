@@ -20,25 +20,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=72">
+<link rel="stylesheet" href="style.css?v=73">
 <script>
 /* Ouverture : au chargement, les éléments du premier écran entrent l'un après l'autre, une seule fois.
-   « attend » les retient le temps que la police arrive, « ouvre » lance la séquence (voir la fin de style.css).
+   « attend » les retient tant que l'accueil n'est pas prêt (police, icônes en verre, affiches des moniteurs) : la séquence ne part
+   qu'une fois tout arrivé, pour ne pas voir la police changer ni les icônes surgir en cours d'animation. Si l'attente dépasse 0,7 seconde,
+   « charge » montre un petit écran de chargement. « ouvre » lance la séquence (voir la fin de style.css).
    Sans script, ou si l'on a demandé moins de mouvement, tout est là d'emblée. */
 (() => {
   const racine = document.documentElement;
-  // Prévient le reste de la page que l'ouverture est jouée : les vidéos du multiviewer démarrent à ce moment-là, pas pendant.
+  const requete = location.search;
+  // Prévient le reste de la page que l'ouverture est jouée : les vidéos du multiviewer et le clavier 3D démarrent à ce moment-là, pas pendant.
   const finir = () => { window.ouvertureFinie = true; document.dispatchEvent(new Event('ouverture-finie')); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calme\b/.test(location.search) || location.hash) return finir();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calme\b/.test(requete) || location.hash) return finir();
   racine.classList.add('attend');
+  // Pour le contrôle image par image : ?chargement=pose garde l'écran de chargement, =plein s'arrête barre remplie, =sortie le fait sortir sans ouvrir la page.
+  const essai = (/[?&]chargement=(\w+)/.exec(requete) || [])[1];
   let parti = false;
-  const partir = () => {
-    if (parti) return;
-    parti = true;
-    racine.classList.remove('attend');
-    // Page rechargée plus bas : le premier écran n'est pas visible, rien à jouer.
+  let montreA = 0;
+  let avancement = 0; // part de ce qui est déjà arrivé, de 0 à 1
+  const montrer = () => { if (!parti) { montreA = performance.now(); racine.classList.add('charge'); } };
+  // Presque tout est là au bout de 0,7 s : on laisse encore un instant plutôt que de montrer l'écran pour rien.
+  setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
+
+  const lancer = () => {
+    racine.classList.remove('attend', 'charge');
     if (scrollY > innerHeight * 0.5) return finir();
-    // La timeline naît d'un rond puis se déroule : on lui donne ses deux mesures.
     const transport = document.getElementById('transport');
     if (transport) {
       racine.style.setProperty('--rond', transport.offsetHeight + 'px');
@@ -46,15 +53,60 @@
     }
     racine.classList.add('ouvre');
     setTimeout(finir, 2350);
-    if (!/[?&]ouverture=pose\b/.test(location.search)) setTimeout(() => racine.classList.remove('ouvre'), 3200);
+    if (!/[?&]ouverture=pose\b/.test(requete)) setTimeout(() => racine.classList.remove('ouvre'), 3200);
   };
-  // Appelé en bas de page, une fois la timeline construite.
+  const partir = () => {
+    if (parti || essai === 'pose') return;
+    parti = true;
+    const jauge = document.getElementById('chargement');
+    // L'écran de chargement n'a pas eu le temps d'apparaître : la page s'ouvre directement.
+    if (!montreA || !jauge) return lancer();
+    // Sinon il finit son entrée, la barre va au bout, il sort, et la séquence part de l'arrêt.
+    setTimeout(() => {
+      jauge.style.setProperty('--p', 1);
+      jauge.classList.add('plein');
+      if (essai === 'plein') return;
+      setTimeout(() => {
+        jauge.classList.add('sort');
+        if (essai !== 'sortie') setTimeout(lancer, 460);
+      }, 470);
+    }, Math.max(0, 400 - (performance.now() - montreA)));
+  };
+
+  // Appelé en bas de page, une fois le contenu en place : attend ce que l'accueil affiche, puis lance la séquence.
   window.ouvrirLaPage = () => {
-    const police = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.race([police, new Promise((r) => setTimeout(r, 1200))]).then(partir);
+    const jauge = document.getElementById('chargement');
+    const attentes = [];
+    // 1. Les polices du nom, de l'accroche et du timecode.
+    if (document.fonts && document.fonts.load) {
+      ['800 1em "Plus Jakarta Sans"', '400 1em "JetBrains Mono"', '500 1em "JetBrains Mono"'].forEach((p) => attentes.push(document.fonts.load(p, 'Rayhen Touila é 0')));
+    }
+    // 2. Les images de l'accueil : icônes en verre (logo, décor) et affiches des moniteurs.
+    const adresses = new Set();
+    const noter = (valeur) => { const m = /url\(["']?([^"')]+)/.exec(valeur); if (m) adresses.add(m[1]); };
+    document.querySelectorAll('.barre .glace, .ouverture .glace').forEach((g) => g.getClientRects().length && noter(g.style.getPropertyValue('--img')));
+    document.querySelectorAll('#multiview .image').forEach((i) => noter(i.style.backgroundImage));
+    adresses.forEach((a) => attentes.push(new Promise((r) => {
+      const image = new Image();
+      image.onload = () => (image.decode ? image.decode().then(r, r) : r());
+      image.onerror = r;
+      image.src = a;
+    })));
+    // 3. Le cadre de sélection du nom, posé par outils.js.
+    const outils = document.querySelector('script[src^="outils.js"]');
+    if (outils && !racine.classList.contains('js-cadre')) attentes.push(new Promise((r) => { outils.addEventListener('load', r); outils.addEventListener('error', r); }));
+
+    let faites = 0;
+    const sures = attentes.map((a) => Promise.resolve(a).catch(() => {}));
+    sures.forEach((a) => a.then(() => {
+      faites += 1;
+      avancement = faites / sures.length;
+      if (jauge && !parti) jauge.style.setProperty('--p', 0.06 + 0.82 * faites / sures.length);
+    }));
+    Promise.all(sures).then(partir);
   };
-  // Filet de sécurité : quoi qu'il arrive, rien ne reste caché.
-  setTimeout(partir, 2600);
+  // Filet de sécurité : quoi qu'il arrive (connexion très lente, fichier qui ne répond pas), rien ne reste caché plus de quatre secondes.
+  setTimeout(partir, 4000);
 })();
 </script>
 <script type="importmap">
@@ -65,6 +117,9 @@
 </script>
 </head>
 <body>
+<!-- Écran de chargement : deux images clés, et la barre qui va de l'une à l'autre. Il ne se montre que si l'accueil tarde à être prêt. -->
+<div class="chargement" id="chargement" aria-hidden="true"><span><i></i><b></b><b></b></span></div>
+
 <!-- Icônes d'outils : tracés du jeu Spectrum d'Adobe (@adobe/spectrum-css-workflow-icons 5.0.0, licence Apache 2.0, voir NOTICE.txt),
      extrudés et rendus en verre chromé dans Blender. Chaque fichier de assets/outils-verre/ contient trois éclairages côte à côte (lumière à gauche, au centre, à droite). -->
 
@@ -427,8 +482,12 @@
 </dialog>
 
 <script src="main.js?v=45"></script>
-<script>window.ouvrirLaPage && window.ouvrirLaPage();</script>
 <script src="outils.js?v=7" defer></script>
-<script type="module" src="clavier.js?v=3"></script>
+<script>window.ouvrirLaPage && window.ouvrirLaPage();</script>
+<script type="module">
+// Le clavier 3D (et three.js) ne se chargent qu'une fois l'ouverture jouée.
+const charger = () => import('./clavier.js?v=3');
+if (window.ouvertureFinie) charger(); else document.addEventListener('ouverture-finie', charger, { once: true });
+</script>
 </body>
 </html>

@@ -744,6 +744,35 @@ div.planche:hover { border-color: var(--verre-bord); }
 h1 span, .accroche span { display: inline-block; }
 .accroche span { display: block; }
 
+/* L'écran de chargement : deux images clés reliées par une barre, comme une interpolation dans une timeline.
+   Il ne bouge qu'en transform et en opacité, pour rester fluide même quand la page travaille. */
+.chargement { display: none; }
+.charge .chargement { display: grid; position: fixed; inset: 0; z-index: 60; place-items: center; pointer-events: none; }
+.chargement > span { position: relative; width: 9rem; height: 0.75rem; animation: ch-entrer 0.5s var(--arrivee) backwards; }
+.chargement > span::before, .chargement i {
+  content: ""; position: absolute; left: 0.375rem; right: 0.375rem; top: 50%; height: 2px; margin-top: -1px; border-radius: 2px;
+}
+.chargement > span::before { background: var(--filet); }
+.chargement i {
+  background: var(--accent); box-shadow: 0 0 0.6rem rgba(143, 184, 255, 0.75);
+  transform-origin: 0 50%; transform: scaleX(var(--p, 0.06)); transition: transform 0.45s var(--glisse);
+}
+.chargement b {
+  position: absolute; top: 50%; left: 0.375rem; width: 0.6rem; height: 0.6rem; margin: -0.3rem 0 0 -0.3rem;
+  rotate: 45deg; border: 1.5px solid var(--accent); border-radius: 1.5px; background: var(--accent);
+}
+.chargement b + b { left: calc(100% - 0.375rem); background: var(--fond); transition: background-color 0.45s var(--fondu), box-shadow 0.45s var(--fondu); }
+.chargement.plein b + b { background: var(--accent); box-shadow: 0 0 0.7rem rgba(143, 184, 255, 0.9); transition-delay: 0.2s; }
+/* La première image clé bat doucement : on voit que la page travaille, même si rien n'est encore arrivé. */
+.chargement b:first-of-type::after {
+  content: ""; position: absolute; inset: -1.5px; border: 1.5px solid var(--accent); border-radius: inherit;
+  animation: ch-battre 1.4s var(--fondu) infinite;
+}
+.chargement.sort > span { animation: ch-sortir 0.45s var(--depart) forwards; }
+@keyframes ch-entrer { from { opacity: 0; transform: scale(0.86); } }
+@keyframes ch-sortir { to { opacity: 0; transform: scale(0.86); } }
+@keyframes ch-battre { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+
 .attend .barre, .attend h1 span, .attend .accroche > *, .attend .transport, .attend .multiview,
 .attend .ouverture::before, .attend .ouverture::after { opacity: 0; }
 .attend .decor .flot { animation: none; scale: 0; }
