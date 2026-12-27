@@ -595,54 +595,6 @@ const flots = [...document.querySelectorAll('.flot')];
 if (flots.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const racine = document.documentElement;
   racine.classList.add('js-flot');
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    addEventListener('pointermove', (e) => {
-      racine.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
-      racine.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
-    }, { passive: true });
-
-    /* La lumière suit la souris. Sur les deux barres en verre, le reflet et l'éclat du liseré se placent sous le pointeur.
-       Sur les outils, on fond entre trois éclairages rendus en 3D : lumière à gauche, au centre, à droite de l'objet.
-       Le mouvement est amorti (il rattrape le pointeur en douceur, sans à-coup) et la boucle s'arrête dès qu'il est arrivé. */
-    const vitres = [...document.querySelectorAll('.barre, .transport')];
-    const outils = flots.filter((f) => f.querySelector('.glace'));
-    const logo = document.querySelector('.barre-nom .glace');
-    const cible = { x: innerWidth * 0.3, y: 0 }, lumiere = { x: innerWidth * 0.3, y: 0 };
-    let enRoute = false;
-    const eclairer = () => {
-      lumiere.x += (cible.x - lumiere.x) * 0.12;
-      lumiere.y += (cible.y - lumiere.y) * 0.12;
-      vitres.forEach((v) => {
-        const c = v.getBoundingClientRect();
-        v.style.setProperty('--lx', `${(lumiere.x - c.left).toFixed(1)}px`);
-        v.style.setProperty('--ly', `${(lumiere.y - c.top).toFixed(1)}px`);
-      });
-      outils.forEach((f) => {
-        if (!f.classList.contains('vu') && !f.closest('.decor')) return;
-        const c = f.getBoundingClientRect();
-        if (c.bottom < -200 || c.top > innerHeight + 200) return;
-        const cote = Math.max(-1, Math.min(1, (lumiere.x - c.left) / (innerWidth * 0.36)));
-        f.style.setProperty('--lg', Math.max(0, -cote).toFixed(3));
-        f.style.setProperty('--ld', Math.max(0, cote).toFixed(3));
-      });
-      // Le logo de la barre est fait du même verre : il prend la lumière de la même façon.
-      if (logo) {
-        const c = logo.getBoundingClientRect();
-        const cote = Math.max(-1, Math.min(1, (lumiere.x - c.left) / (innerWidth * 0.36)));
-        logo.style.setProperty('--lg', Math.max(0, -cote).toFixed(3));
-        logo.style.setProperty('--ld', Math.max(0, cote).toFixed(3));
-      }
-      enRoute = Math.abs(cible.x - lumiere.x) + Math.abs(cible.y - lumiere.y) > 0.4;
-      if (enRoute) requestAnimationFrame(eclairer);
-    };
-    const viser = (e) => {
-      cible.x = e.clientX; cible.y = e.clientY;
-      if (!enRoute) { enRoute = true; requestAnimationFrame(eclairer); }
-    };
-    addEventListener('pointermove', viser, { passive: true });
-    addEventListener('scroll', () => { if (!enRoute) { enRoute = true; requestAnimationFrame(eclairer); } }, { passive: true });
-    eclairer();
-  }
   // Seuls les éléments à l'écran sont suivis. Hors de l'ouverture, ils apparaissent quand on arrive dessus.
   const visibles = new Set();
   const guetteur = new IntersectionObserver((entrees) => entrees.forEach((e) => {
@@ -650,10 +602,68 @@ if (flots.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (e.isIntersecting) { visibles.add(flot); flot.classList.add('vu'); } else visibles.delete(flot);
   }) || recaler(), { rootMargin: '0px 0px -8% 0px' });
   flots.forEach((f) => guetteur.observe(f.firstElementChild));
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    /* La souris déplace le décor et la lumière. Tout se fait dans une seule boucle, une fois par image :
+       on lit d'abord toutes les positions, puis on écrit. Les valeurs sont posées sur les seuls éléments à l'écran,
+       jamais sur la page entière (ce qui obligerait le navigateur à tout recalculer à chaque mouvement).
+       Sur les deux barres en verre, le reflet et l'éclat du liseré se placent sous le pointeur.
+       Sur les outils, on fond entre trois éclairages rendus en 3D : lumière à gauche, au centre, à droite de l'objet.
+       Le mouvement est amorti (il rattrape le pointeur en douceur, sans à-coup) et la boucle s'arrête dès qu'il est arrivé. */
+    const vitres = [...document.querySelectorAll('.barre, .transport')];
+    const logo = document.querySelector('.barre-nom .glace');
+    const cible = { x: innerWidth * 0.3, y: 0 }, lumiere = { x: innerWidth * 0.3, y: 0 };
+    let enRoute = false, bouge = false, tour = 0;
+    // Si la machine peine (images trop espacées pendant que l'effet tourne), on arrête l'effet : le site reste fluide, le décor reste en place.
+    let avant = 0, lentes = 0, coupe = false;
+    const cote = (c) => Math.round(20 * Math.max(-1, Math.min(1, (lumiere.x - c.left) / (innerWidth * 0.36)))) / 20;
+    // Une valeur n'est écrite que si elle a changé : chaque écriture fait redessiner l'élément.
+    const poser = (el, nom, valeur) => { const cle = 'v' + nom; if (el[cle] !== valeur) { el[cle] = valeur; el.style.setProperty(nom, valeur); } };
+    const eclairerVerre = (el, c) => { poser(el, '--lg', Math.max(0, -c).toFixed(2)); poser(el, '--ld', Math.max(0, c).toFixed(2)); };
+    const eclairer = (t) => {
+      if (coupe) { enRoute = false; return; }
+      if (avant && t - avant < 200) lentes = Math.max(0, lentes + (t - avant > 26 ? 1 : -0.5));
+      avant = t;
+      if (lentes > 14) { coupe = true; enRoute = false; return; }
+      lumiere.x += (cible.x - lumiere.x) * 0.12;
+      lumiere.y += (cible.y - lumiere.y) * 0.12;
+      // La lumière est douce : la redessiner une image sur trois suffit, et le navigateur respire entre deux.
+      const lumiereCeTour = tour++ % 3 === 0;
+      // 1. Lire.
+      const aLEcran = [...visibles];
+      const cadresVitres = vitres.map((v) => v.getBoundingClientRect());
+      const cadresOutils = aLEcran.map((f) => (f.dataset.verre === undefined ? (f.dataset.verre = f.querySelector('.glace') ? '1' : '') : f.dataset.verre) ? f.getBoundingClientRect() : null);
+      const cadreLogo = logo ? logo.getBoundingClientRect() : null;
+      // 2. Écrire.
+      if (bouge) {
+        const px = (cible.x / innerWidth - 0.5).toFixed(2), py = (cible.y / innerHeight - 0.5).toFixed(2);
+        aLEcran.forEach((f) => { poser(f, '--px', px); poser(f, '--py', py); });
+      }
+      if (lumiereCeTour) vitres.forEach((v, n) => {
+        poser(v, '--lx', `${Math.round((lumiere.x - cadresVitres[n].left) / 4) * 4}px`);
+        poser(v, '--ly', `${Math.round((lumiere.y - cadresVitres[n].top) / 4) * 4}px`);
+      });
+      if (lumiereCeTour) aLEcran.forEach((f, n) => {
+        if (!cadresOutils[n]) return;
+        eclairerVerre(f, cote(cadresOutils[n]));
+      });
+      // Le logo de la barre est fait du même verre : il prend la lumière de la même façon.
+      if (cadreLogo && lumiereCeTour) {
+        eclairerVerre(logo, cote(cadreLogo));
+      }
+      enRoute = Math.abs(cible.x - lumiere.x) + Math.abs(cible.y - lumiere.y) > 0.6 || !lumiereCeTour;
+      if (enRoute) requestAnimationFrame(eclairer);
+    };
+    const relancer = () => { if (!enRoute && !coupe) { enRoute = true; requestAnimationFrame(eclairer); } };
+    addEventListener('pointermove', (e) => { cible.x = e.clientX; cible.y = e.clientY; bouge = true; relancer(); }, { passive: true });
+    addEventListener('scroll', relancer, { passive: true });
+    relancer();
+  }
   let attente = false;
   const glisser = () => {
     attente = false;
-    visibles.forEach((f) => f.style.setProperty('--sy', ((f.getBoundingClientRect().top - innerHeight / 2) / innerHeight).toFixed(3)));
+    const liste = [...visibles];
+    const hauts = liste.map((f) => f.getBoundingClientRect().top);
+    liste.forEach((f, n) => { const v = ((hauts[n] - innerHeight / 2) / innerHeight).toFixed(2); if (f.vsy !== v) { f.vsy = v; f.style.setProperty('--sy', v); } });
   };
   // Après un saut dans la page (clic dans la barre de lecture), un élément qui vient d'entrer à l'écran doit être recalé tout de suite.
   function recaler() { if (!attente) { attente = true; requestAnimationFrame(glisser); } }
