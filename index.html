@@ -27,7 +27,9 @@
    Sans script, ou si l'on a demandé moins de mouvement, tout est là d'emblée. */
 (() => {
   const racine = document.documentElement;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calme\b/.test(location.search) || location.hash) return;
+  // Prévient le reste de la page que l'ouverture est jouée : les vidéos du multiviewer démarrent à ce moment-là, pas pendant.
+  const finir = () => { window.ouvertureFinie = true; document.dispatchEvent(new Event('ouverture-finie')); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calme\b/.test(location.search) || location.hash) return finir();
   racine.classList.add('attend');
   let parti = false;
   const partir = () => {
@@ -35,7 +37,7 @@
     parti = true;
     racine.classList.remove('attend');
     // Page rechargée plus bas : le premier écran n'est pas visible, rien à jouer.
-    if (scrollY > innerHeight * 0.5) return;
+    if (scrollY > innerHeight * 0.5) return finir();
     // La timeline naît d'un rond puis se déroule : on lui donne ses deux mesures.
     const transport = document.getElementById('transport');
     if (transport) {
@@ -43,6 +45,7 @@
       racine.style.setProperty('--long', transport.offsetWidth + 'px');
     }
     racine.classList.add('ouvre');
+    setTimeout(finir, 2350);
     if (!/[?&]ouverture=pose\b/.test(location.search)) setTimeout(() => racine.classList.remove('ouvre'), 3200);
   };
   // Appelé en bas de page, une fois la timeline construite.
@@ -423,7 +426,7 @@
   <div class="visionneuse-page" id="visionneuse-page"></div>
 </dialog>
 
-<script src="main.js?v=44"></script>
+<script src="main.js?v=45"></script>
 <script>window.ouvrirLaPage && window.ouvrirLaPage();</script>
 <script src="outils.js?v=7" defer></script>
 <script type="module" src="clavier.js?v=3"></script>

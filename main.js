@@ -467,29 +467,37 @@ tuiles.forEach((t) => {
 
 const sobre = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
 
+// Les moniteurs s'allument l'un après l'autre, programme en premier. Chaque lecteur est créé à son tour :
+// cinq lecteurs lancés d'un coup figent la page une demi-seconde.
+const ECART = 320;
+let minuteries = [];
 function allumer() {
-  tuiles.forEach((t, i) => {
-    if (t.querySelector('iframe, video')) return;
-    const delai = 150 + i * 160; // les moniteurs s'allument l'un après l'autre, programme en premier
-    if (t.dataset.src) {
-      const video = document.createElement('video');
-      Object.assign(video, { src: t.dataset.src, muted: true, loop: true, autoplay: true, playsInline: true, tabIndex: -1 });
-      video.setAttribute('aria-hidden', 'true');
-      video.addEventListener('playing', () => setTimeout(() => video.classList.add('pret'), delai), { once: true });
-      t.querySelector('.image').append(video);
-      return;
-    }
-    const cadre = document.createElement('iframe');
-    cadre.src = `https://player.vimeo.com/video/${t.dataset.id}?muted=1&autoplay=1&autopause=0&controls=0&loop=1&title=0&byline=0&portrait=0&dnt=1`;
-    cadre.allow = 'autoplay';
-    cadre.tabIndex = -1;
-    cadre.setAttribute('aria-hidden', 'true');
-    // La miniature reste visible tant que le lecteur ne joue pas vraiment (voir l'écoute « message » plus bas).
-    cadre.dataset.rang = i;
-    t.querySelector('.image').append(cadre);
-  });
+  if (minuteries.length) return;
+  minuteries = tuiles.map((t, i) => setTimeout(() => allumerTuile(t, i), i * ECART));
+}
+function allumerTuile(t, i) {
+  if (t.querySelector('iframe, video')) return;
+  const delai = 150;
+  if (t.dataset.src) {
+    const video = document.createElement('video');
+    Object.assign(video, { src: t.dataset.src, muted: true, loop: true, autoplay: true, playsInline: true, tabIndex: -1 });
+    video.setAttribute('aria-hidden', 'true');
+    video.addEventListener('playing', () => setTimeout(() => video.classList.add('pret'), delai), { once: true });
+    t.querySelector('.image').append(video);
+    return;
+  }
+  const cadre = document.createElement('iframe');
+  cadre.src = `https://player.vimeo.com/video/${t.dataset.id}?muted=1&autoplay=1&autopause=0&controls=0&loop=1&title=0&byline=0&portrait=0&dnt=1`;
+  cadre.allow = 'autoplay';
+  cadre.tabIndex = -1;
+  cadre.setAttribute('aria-hidden', 'true');
+  // La miniature reste visible tant que le lecteur ne joue pas vraiment (voir l'écoute « message » plus bas).
+  cadre.dataset.rang = i;
+  t.querySelector('.image').append(cadre);
 }
 function eteindre() {
+  minuteries.forEach(clearTimeout);
+  minuteries = [];
   tuiles.forEach((t) => t.querySelector('iframe, video')?.remove());
 }
 
@@ -503,16 +511,20 @@ window.addEventListener('message', (e) => {
   if (msg.event === 'ready') {
     ['playing', 'timeupdate'].forEach((ev) => cadre.contentWindow.postMessage(JSON.stringify({ method: 'addEventListener', value: ev }), 'https://player.vimeo.com'));
   } else if ((msg.event === 'playing' || msg.event === 'timeupdate') && !cadre.classList.contains('pret') && !cadre.dataset.attente) {
-    // Les moniteurs s'allument l'un après l'autre, programme en premier.
     cadre.dataset.attente = '1';
-    setTimeout(() => cadre.classList.add('pret'), 150 + Number(cadre.dataset.rang) * 160);
+    setTimeout(() => cadre.classList.add('pret'), 150);
   }
 });
 
 // ?calme dans l'adresse coupe la lecture automatique (pratique pour relire la page sans charger cinq vidéos).
 const calme = new URLSearchParams(location.search).has('calme');
 if (!sobre && !calme) {
-  new IntersectionObserver(([e]) => (e.isIntersecting ? allumer() : eteindre()), { rootMargin: '100px' }).observe(multiview);
+  // Les lecteurs attendent la fin de l'ouverture de la page (voir le script en tête d'index.html) : lancés pendant, ils la font saccader.
+  let visible = false;
+  let libre = Boolean(window.ouvertureFinie);
+  const regler = () => (visible && libre ? allumer() : eteindre());
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; regler(); }, { rootMargin: '100px' }).observe(multiview);
+  if (!libre) document.addEventListener('ouverture-finie', () => { libre = true; regler(); }, { once: true });
 }
 
 /* ---------- Avant, après : la coupe suit le curseur ---------- */
