@@ -777,6 +777,9 @@ h1 span, .accroche span { display: inline-block; }
 .attend .ouverture::before, .attend .ouverture::after { opacity: 0; }
 .attend .decor .flot { animation: none; scale: 0; }
 .attend .selection > .cadre { visibility: hidden; }
+/* Avant qu'outils.js ait posé le cadre animé, le cadre fixe de secours ne doit pas se montrer seul. */
+.attend .selection { border-color: transparent; }
+.attend .selection > b { visibility: hidden; }
 
 @keyframes ouv-fondre { from { opacity: 0; } }
 @keyframes ouv-barre { from { translate: 0 -170%; } }

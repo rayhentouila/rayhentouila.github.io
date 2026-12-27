@@ -20,12 +20,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 <script>
 /* Ouverture : au chargement, les éléments du premier écran entrent l'un après l'autre, une seule fois.
    « attend » les retient tant que l'accueil n'est pas prêt (police, icônes en verre, affiches des moniteurs) : la séquence ne part
-   qu'une fois tout arrivé, pour ne pas voir la police changer ni les icônes surgir en cours d'animation. Si l'attente dépasse 0,7 seconde,
-   « charge » montre un petit écran de chargement. « ouvre » lance la séquence (voir la fin de style.css).
+   qu'une fois tout arrivé, pour ne pas voir la police changer ni les icônes surgir en cours d'animation. « charge » montre un petit écran
+   de chargement : toujours à la première visite, et ensuite seulement si l'attente dépasse 0,7 seconde. « ouvre » lance la séquence (voir la fin de style.css).
    Sans script, ou si l'on a demandé moins de mouvement, tout est là d'emblée. */
 (() => {
   const racine = document.documentElement;
@@ -40,8 +40,12 @@
   let montreA = 0;
   let avancement = 0; // part de ce qui est déjà arrivé, de 0 à 1
   const montrer = () => { if (!parti) { montreA = performance.now(); racine.classList.add('charge'); } };
-  // Presque tout est là au bout de 0,7 s : on laisse encore un instant plutôt que de montrer l'écran pour rien.
-  setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
+  // Première ouverture du site dans cet onglet : l'écran de chargement habille l'attente, même courte.
+  let premiere = true;
+  try { premiere = !sessionStorage.getItem('ouvert'); sessionStorage.setItem('ouvert', '1'); } catch (e) {}
+  // Ensuite (rechargement, retour sur la page) : il ne se montre que si l'attente dure. Presque tout est là au bout de 0,7 s :
+  // on laisse encore un instant plutôt que de le montrer pour rien.
+  if (premiere) montrer(); else setTimeout(() => (avancement > 0.7 ? setTimeout(montrer, 400) : montrer()), 700);
 
   const lancer = () => {
     racine.classList.remove('attend', 'charge');
@@ -70,7 +74,7 @@
         jauge.classList.add('sort');
         if (essai !== 'sortie') setTimeout(lancer, 460);
       }, 470);
-    }, Math.max(0, 400 - (performance.now() - montreA)));
+    }, Math.max(0, (premiere ? 650 : 400) - (performance.now() - montreA)));
   };
 
   // Appelé en bas de page, une fois le contenu en place : attend ce que l'accueil affiche, puis lance la séquence.
