@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayhen Touila, monteur vidéo et motion designer</title>
+<meta name="description" content="Portfolio de Rayhen Touila : montage, motion design, VFX et post-production. Projets pour Booshi, Magic Pass, Tonieau et d'autres.">
+<meta property="og:title" content="Rayhen Touila, monteur vidéo et motion designer">
+<meta property="og:description" content="Montage, motion design, VFX et post-production, du dérush à l'export.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rayhentouila.github.io/">
+<meta property="og:image" content="https://rayhentouila.github.io/assets/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://rayhentouila.github.io/">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=70">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- Icônes d'outils : tracés du jeu Spectrum d'Adobe (@adobe/spectrum-css-workflow-icons 5.0.0, licence Apache 2.0, voir NOTICE.txt),
+     extrudés et rendus en verre chromé dans Blender. Chaque fichier de assets/outils-verre/ contient trois éclairages côte à côte (lumière à gauche, au centre, à droite). -->
+
+<header class="barre">
+  <a class="barre-nom" href="#haut">
+    <!-- Le logo : l'image clé en verre, la même que dans le décor -->
+    <b class="glace logo" style="--img:url(assets/outils-verre/cle.webp)" aria-hidden="true"><span></span></b>
+    <span>Rayhen Touila</span>
+    <span class="barre-metier">Monteur vidéo et motion designer</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#projets">Projets</a>
+    <a href="#outils">Outils</a>
+    <a href="#parcours">Parcours</a>
+    <a href="#contact">Contact</a>
+    <a class="bouton plein" href="assets/Rayhen-Touila_CV.pdf" data-voir="assets/Rayhen-Touila_CV-1.jpg,assets/Rayhen-Touila_CV-2.jpg" data-legende="CV de Rayhen Touila" data-telecharger="assets/Rayhen-Touila_CV.pdf">CV</a>
+  </nav>
+</header>
+
+<main id="haut">
+
+  <!-- ============ OUVERTURE ============ -->
+  <section class="ouverture">
+    <div class="ouverture-contenu">
+      <!-- Décor : quelques outils flottent à droite du nom. Purement décoratif. -->
+      <div class="decor" id="decor" aria-hidden="true">
+        <span class="flot outil" style="--x:93%;--y:29%;--t:6rem;--r:-10deg;--p:30;--i:0"><i><b class="glace" style="--img:url(assets/outils-verre/plume.webp)"><span></span></b></i></span>
+        <span class="flot outil" style="--x:79%;--y:9%;--t:5rem;--r:8deg;--p:16;--i:1"><i><b class="glace" style="--img:url(assets/outils-verre/texte.webp)"><span></span></b></i></span>
+        <span class="flot outil" style="--x:62%;--y:61%;--t:4.500rem;--r:-7deg;--p:38;--i:2"><i><b class="glace" style="--img:url(assets/outils-verre/pipette.webp)"><span></span></b></i></span>
+        <span class="flot outil" style="--x:85%;--y:74%;--t:4.750rem;--r:9deg;--p:22;--i:3"><i><b class="glace" style="--img:url(assets/outils-verre/main-2.webp)"><span></span></b></i></span>
+        <span class="flot cle" style="--x:88%;--y:8%;--p:44;--i:4"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span>
+        <span class="flot cle creuse" style="--x:96.500%;--y:88%;--p:14;--i:6"><i><b class="glace" style="--img:url(assets/outils-verre/clecreuse.webp)"><span></span></b></i></span>
+        <span class="flot damier" style="--x:96%;--y:60%;--p:12;--i:5"><i><b class="glace" style="--img:url(assets/outils-verre/damier.webp)"><span></span></b></i></span>
+        <span class="flot nuancier" style="--x:75.500%;--y:47%;--p:26;--i:5"><i><b class="glace" style="--img:url(assets/outils-verre/nuancier.webp)"><span></span></b></i></span>
+      </div>
+      <div class="selection">
+        <h1>Rayhen Touila</h1>
+        <b></b><b></b><b></b><b></b>
+      </div>
+      <div class="accroche-rang">
+        <p class="accroche"><b>Monteur vidéo et motion designer.</b> Des rushs, une idée, et je ne lâche plus la timeline tant que ça ne claque pas.</p>
+      </div>
+
+      <!-- La page se lit comme une timeline : chaque clip est un projet, la tête de lecture suit le défilement -->
+      <div class="transport" id="transport">
+        <a class="transport-lire" href="#projets" aria-label="Aller aux projets">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.500 0.500l7.500 4.500-7.500 4.500z" fill="currentColor"/></svg>
+        </a>
+        <span class="timecode" id="timecode" aria-hidden="true">00:00:00:00</span>
+        <nav class="piste" id="piste" aria-label="Projets"></nav>
+      </div>
+
+    </div>
+
+    <!-- Multiviewer : un moniteur programme et quatre sources, comme en régie -->
+    <div class="regie">
+    <div class="multiview" id="multiview">
+      <a class="tuile pgm" href="#magic-pass" data-src="assets/magic-pass/accueil-hd.mp4">
+        <span class="image"></span>
+        <span class="umd"><b class="tally"></b>PGM <em>Magic Pass</em></span>
+      </a>
+      <a class="tuile" href="#subathon" data-src="assets/subathon/intro.mp4">
+        <span class="image"></span>
+        <span class="umd">SRC 1 <em>Subathon Objectif Corée</em></span>
+      </a>
+      <a class="tuile" href="#the-lab" data-src="assets/the-lab/liste-attente.mp4">
+        <span class="image"></span>
+        <span class="umd">SRC 2 <em>The Lab</em></span>
+      </a>
+      <a class="tuile" href="#tribunal" data-id="1178193983" data-h="2139731878-4c901fa5108cd4bdbfb7bedcbf9c11e995635b39d9453dd21f76d1875387e994">
+        <span class="image"></span>
+        <span class="umd">SRC 3 <em>Le Tribunal de l'Amitié</em></span>
+      </a>
+      <a class="tuile" href="#canva" data-id="1178456387" data-h="2140046132-4357afa29caa63c1345ae973c1aef2c009bac75da2c0f922d84c18dfae8c4e0e">
+        <span class="image"></span>
+        <span class="umd">SRC 4 <em>Canva</em></span>
+      </a>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJETS ============ -->
+  <section class="bloc" id="projets">
+    <div class="bloc-tete">
+      <h2>Projets</h2>
+      <span class="decor-tete" aria-hidden="true"><span class="flot outil" style="--t:3.500rem;--r:-8deg;--p:18"><i><b class="glace" style="--img:url(assets/outils-verre/recadrage.webp)"><span></span></b></i></span><span class="flot cle" style="--p:34"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+      <p class="intro">Huit projets, du live Twitch au court-métrage. Clique sur un extrait : je te dis ce que j'ai fait dessus.</p>
+    </div>
+
+    <article class="projet" id="magic-pass" data-projet="magic" data-court="Magic Pass">
+      <header>
+        <p class="cat">Réseaux sociaux</p>
+        <h3>Magic Pass</h3>
+        <p class="date">Hiver et été 2026</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Magic Pass donne accès à des dizaines de stations en Suisse, en France et en Italie. La campagne les présente une par une.</p>
+        <p>J'ai assuré toute la post-production des deux campagnes de 2026, hiver et été : 17 vidéos de station et 2 films globaux. Montage rythmé, étalonnage, sound design, puis exports en série. L'enjeu était de garder le même rendu d'une station à l'autre.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Post-production complète</dd>
+          <dt>Livrables</dt><dd>17 vidéos de station, 2 films globaux</dd>
+          <dt>Format</dt><dd>16:9, 9:16 et 4:3, de 34 s à 1 min 40</dd>
+          <dt>Techniques</dt><dd>Montage, étalonnage, sound design</dd>
+          <dt>Outils</dt><dd>Premiere Pro, After Effects, DaVinci Resolve pour l'étalonnage</dd>
+        </dl>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:14%"><span class="flot outil" style="--t:3.500rem;--r:9deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/pipette.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:-3.100rem;--dy:1.100rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="subathon" data-projet="subathon" data-court="Subathon">
+      <header>
+        <p class="cat">Live <span>direction artistique, habillage</span></p>
+        <h3>Subathon Objectif Corée</h3>
+        <p class="date">Septembre et octobre 2026</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Dix-huit jours de stream sur la chaîne Twitch de Booshi, avec un palier final annoncé dès le départ : partir vivre un mois en Corée.</p>
+        <p>J'ai conçu l'identité du live : charte graphique, scènes de stream, alertes, écrans d'intro, d'attente et de fin, puis les visuels et les animations pour ses réseaux. L'intégration s'est faite avec un développeur, et une troisième personne nous a prêté main-forte sur certaines animations. J'ai ensuite monté le best-of d'une heure quarante.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Direction artistique, habillage du live, animations, montage du best-of</dd>
+          <dt>Équipe</dt><dd>Un développeur, un renfort ponctuel en animation</dd>
+          <dt>Format</dt><dd>Habillage de live, best-of 16:9 de 1 h 40, formats courts 9:16</dd>
+          <dt>Outils</dt><dd>After Effects, Photoshop, Premiere Pro</dd>
+          <div class="forte"><dt>Résultat</dt><dd>Palier des 6 000 abonnés Twitch atteint, plus de 290 000 vues sur le compte TikTok de Booshi pendant le live</dd></div>
+        </dl>
+      </div>
+      <div class="planches">
+        <figure>
+          <div class="compare" style="--coupe: 50%">
+            <img src="assets/subathon/direct-plus20.jpg" alt="Après : l'habillage du subathon, Booshi en plein écran avec le logo, le chrono, le chat, le jeu et une alerte d'abonnements posés sur l'image" width="1280" height="720" loading="lazy">
+            <img class="dessus" src="assets/subathon/ancien-habillage.jpg" alt="Avant : l'habillage habituel de la chaîne, la caméra dans une fenêtre, le jeu et le chat à droite" width="1280" height="720" loading="lazy">
+            <span class="etiquette avant" aria-hidden="true">Avant</span>
+            <span class="etiquette apres" aria-hidden="true">Après</span>
+            <i class="coupe" aria-hidden="true"><b></b></i>
+            <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Comparer l'habillage de la chaîne avant et pendant le subathon">
+          </div>
+          <figcaption><b>Avant, après.</b> Glisse le curseur : à gauche l'habillage habituel de la chaîne, à droite celui du subathon.</figcaption>
+        </figure>
+        <figure>
+          <div class="planche boucle">
+            <video src="assets/subathon/alerte-plus20.mp4" poster="assets/subathon/alerte-plus20.jpg" muted loop playsinline preload="none" aria-label="Une alerte d'abonnements du subathon, animée"></video>
+          </div>
+          <figcaption><b>Une alerte, en boucle.</b> Vingt abonnements offerts d'un coup : au-delà de cinq, l'animation change.</figcaption>
+        </figure>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:82%"><span class="flot outil" style="--t:3.500rem;--r:-8deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/pinceau.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:3.300rem;--dy:-1.300rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="the-lab" data-projet="lab" data-court="The Lab">
+      <header>
+        <p class="cat">Motion design <span>lancement</span></p>
+        <h3>The Lab</h3>
+        <p class="date">Automne 2026</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">The Lab est la plateforme de coaching League of Legends de Booshi. J'ai accompagné son lancement en vidéo.</p>
+        <p>D'abord l'annonce de la liste d'attente, entièrement en motion design, puis l'annonce de l'ouverture pour ses réseaux et la vidéo de présentation sur YouTube, avec un habillage volontairement doux. J'ai aussi participé au design du site.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Montage, motion design, participation au design du site</dd>
+          <dt>Format</dt><dd>16:9 et 9:16, de 18 s à 8 min 51</dd>
+          <dt>Techniques</dt><dd>Motion design, montage, sound design</dd>
+          <dt>Outils</dt><dd>After Effects, Premiere Pro</dd>
+          <dt>Liens</dt><dd><a href="https://jointhelab.gg" rel="noopener">jointhelab.gg</a>, <a href="https://www.instagram.com/jointhelab.gg/" rel="noopener">Instagram</a></dd>
+        </dl>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:63%"><span class="flot outil" style="--t:3.500rem;--r:-6deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/tampon.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:3.200rem;--dy:1.200rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="tribunal" data-projet="tribunal" data-court="Tribunal">
+      <header>
+        <p class="cat">Format long</p>
+        <h3>Le Tribunal de l'Amitié</h3>
+        <p class="date">Janvier 2026</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">La première vidéo longue du créateur Tonieau, suivi par des centaines de milliers de personnes sur TikTok et Instagram. Le concept, imaginé ensemble : un faux tribunal où ses amis s'affrontent à coups d'anecdotes vraies ou fausses.</p>
+        <p>Tournage à trois caméras, puis deux heures de rushes à ramener à une vingtaine de minutes. J'ai synchronisé et monté en multicam, créé les jingles et l'animation qui explique les règles, ajouté des incrustations pour illustrer les anecdotes, et calé le sound design sur chaque ressort comique.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Co-conception, montage, motion design</dd>
+          <dt>Format</dt><dd>16:9, 22 min 31</dd>
+          <dt>Techniques</dt><dd>Multicam, motion design, incrustations, sound design</dd>
+          <dt>Outils</dt><dd>Premiere Pro, After Effects</dd>
+          <dt>Diffusion</dt><dd><a href="https://www.youtube.com/watch?v=SQOjGQRI8ik" rel="noopener">Voir sur YouTube</a></dd>
+        </dl>
+      </div>
+      <div class="planches">
+        <figure class="large">
+          <div class="planche trace">
+            <img src="assets/tribunal/timeline-complete.jpg" alt="La timeline de l'épisode dans Premiere Pro, du début à la fin : vingt minutes de montage sur une quinzaine de pistes" width="2060" height="990" loading="lazy">
+          </div>
+          <figcaption><b>La timeline de l'épisode, dans Premiere Pro.</b> Du début à la fin.</figcaption>
+        </figure>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:91%"><span class="flot outil" style="--t:3.500rem;--r:10deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/ciseaux.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:-3.300rem;--dy:-1.100rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="hotel-infini" data-projet="hotel" data-court="Hôtel Infini">
+      <header>
+        <p class="cat">Fiction <span>festival</span></p>
+        <h3>L'Hôtel Infini</h3>
+        <p class="date">Octobre 2024</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Un court-métrage de trois minutes pour le Halloween Creators Festival 2024, le concours d'Ynov, de l'EICAR et de l'agence Mothaiba. Chaque campus y présente un film, accompagné par un créateur de contenu.</p>
+        <p>Le film représentait le campus Ynov Sophia et a été projeté lors de la finale à Paris. Le titre était imposé par le festival. Je l'ai co-réalisé et j'en ai écrit le scénario, j'ai organisé le tournage et les repérages, puis je l'ai co-monté et j'ai fait l'étalonnage et l'ambiance sonore.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Co-réalisation, scénario, co-montage, étalonnage, son</dd>
+          <dt>Format</dt><dd>16:9, 3 min 07</dd>
+          <dt>Mentor</dt><dd>La Manie du Cinéma</dd>
+          <div class="forte"><dt>Résultat</dt><dd>Projeté à la finale du festival, à Paris</dd></div>
+        </dl>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:21%"><span class="flot outil" style="--t:3.500rem;--r:-7deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/texte.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:3.300rem;--dy:1rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="booshi" data-projet="booshi" data-court="Booshi">
+      <header>
+        <p class="cat">Format long <span>esport</span></p>
+        <h3>Booshi, chaîne YouTube</h3>
+        <p class="date">Depuis septembre 2026</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Booshi est joueur professionnel de League of Legends, vainqueur de la LFL en 2025. Je monte ses vidéos et je l'accompagne sur l'ensemble de ses contenus.</p>
+        <p>Formats longs pour YouTube, rediffusions de lives remontées, formats courts pour TikTok, Instagram et YouTube Shorts. Au fil des mois le rôle a dépassé le montage : nouveaux formats, habillages, et coordination de ses projets.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Montage, habillage, coordination des contenus</dd>
+          <dt>Format</dt><dd>16:9 de 25 à 55 min, formats courts 9:16</dd>
+          <dt>Outils</dt><dd>Premiere Pro, After Effects</dd>
+          <dt>Crédit</dt><dd>Crédité comme monteur en description des vidéos</dd>
+          <div class="forte"><dt>Audience</dt><dd>Depuis septembre, plus de 1,3 million de vues sur son compte TikTok et plus de 130 000 sur ses formats longs YouTube</dd></div>
+          <dt>Chaîne</dt><dd><a href="https://www.youtube.com/@booshi_lol" rel="noopener">Voir sur YouTube</a></dd>
+        </dl>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:31%"><span class="flot outil" style="--t:3.500rem;--r:-9deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/gomme.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:3.400rem;--dy:-1rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet" id="canva" data-projet="canva" data-court="Canva">
+      <header>
+        <p class="cat">Projet d'école <span>VFX, publicité</span></p>
+        <h3>Film publicitaire Canva</h3>
+        <p class="date">2025</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Un film de 58 secondes réalisé comme projet de fin de Bachelor. Ce n'est pas une commande de la marque : l'exercice consistait à respecter sa charte comme si c'en était une.</p>
+        <p>Le film a été tourné en équipe sur fond vert. J'ai pris toute la post-production : dérush, nettoyage du fond vert, tracking, puis création des effets et de l'interface animée sous After Effects. Le sound design lie l'ensemble.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Post-production complète</dd>
+          <dt>Cadre</dt><dd>Projet scolaire, Bachelor Audiovisuel Ynov</dd>
+          <dt>Tournage</dt><dd>En équipe, Sony FX6 et FX3, studio fond vert</dd>
+          <dt>Format</dt><dd>16:9, 58 s</dd>
+          <dt>Techniques</dt><dd>Keying, tracking, motion design, sound design</dd>
+          <dt>Outils</dt><dd>After Effects, Premiere Pro</dd>
+        </dl>
+      </div>
+      <span class="deco-fil" aria-hidden="true" style="--x:74%"><span class="flot outil" style="--t:3.500rem;--r:7deg;--p:20"><i><b class="glace" style="--img:url(assets/outils-verre/select.webp)"><span></span></b></i></span><span class="flot cle" style="--dx:-3.200rem;--dy:1.200rem;--p:36"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </article>
+
+    <article class="projet souple" id="perso" data-projet="perso" data-court="Perso">
+      <header>
+        <p class="cat">Personnel</p>
+        <h3>Essais et projets personnels</h3>
+        <p class="date">En continu</p>
+      </header>
+      <div class="scene" data-scene></div>
+      <div class="bac" data-bac></div>
+      <div class="fiche">
+        <p class="chapeau">Ce que je fais pour moi, à côté des projets clients. C'est là que je teste un effet sous After Effects, une transition ou une idée de sound design avant de m'en servir ailleurs.</p>
+        <dl>
+          <dt>Rôle</dt><dd>Tout, de l'idée à l'export</dd>
+          <dt>Format</dt><dd>16:9 et 9:16</dd>
+          <dt>Techniques</dt><dd>Motion design, typographie animée, montage</dd>
+        </dl>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ OUTILS ============ -->
+  <section class="bloc" id="outils">
+    <div class="bloc-tete">
+      <h2>Outils</h2>
+      <span class="decor-tete" aria-hidden="true"><span class="flot outil" style="--t:3.500rem;--r:7deg;--p:18"><i><b class="glace" style="--img:url(assets/outils-verre/deplacer.webp)"><span></span></b></i></span><span class="flot cle" style="--p:34"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+      <p class="intro">Mes outils de tous les jours.<span class="au-survol"> Survole une touche.</span></p>
+    </div>
+    <!-- Le clavier des outils : touches en verre dessinées par clavier.js, la liste porte le texte -->
+    <div class="clavier" id="clavier">
+      <canvas aria-hidden="true"></canvas>
+      <ul>
+        <li data-t="Pr"><b data-t="Pr">Premiere Pro</b><span>montage</span></li>
+        <li data-t="Ae"><b data-t="Ae">After Effects</b><span>VFX, motion design</span></li>
+        <li data-t="Dv"><b data-t="Dv">DaVinci Resolve</b><span>étalonnage, conformation</span></li>
+        <li data-t="Ps"><b data-t="Ps">Photoshop</b><span>retouche, visuels</span></li>
+        <li data-t="Lr"><b data-t="Lr">Lightroom</b><span>développement photo</span></li>
+        <li data-t="Fi"><b data-t="Fi">Figma</b><span>maquettes</span></li>
+        <li data-t="Bl"><b data-t="Bl">Blender</b><span>notions de 3D</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ PARCOURS ============ -->
+  <section class="bloc" id="parcours">
+    <div class="bloc-tete">
+      <h2>Parcours</h2>
+      <span class="decor-tete" aria-hidden="true"><span class="flot outil" style="--t:3.500rem;--r:-9deg;--p:18"><i><b class="glace" style="--img:url(assets/outils-verre/loupe.webp)"><span></span></b></i></span><span class="flot cle" style="--p:34"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </div>
+    <div class="parcours">
+      <figure class="portrait">
+        <img src="assets/rayhen-portrait.jpg" alt="Portrait de Rayhen Touila" width="900" height="1125" loading="lazy">
+      </figure>
+      <div class="bio">
+        <p>Tout a commencé au collège, devant des créateurs qui arrivaient à me faire vibrer à travers un écran. J'ai passé des centaines d'heures sur des tutos pour comprendre comment ils faisaient : d'abord le montage, puis l'image.</p>
+        <p>Depuis, j'ai étudié le multimédia à Toulon, passé un Bachelor Audiovisuel en alternance à Sophia Antipolis, et je travaille en freelance pour des marques et des créateurs. Mes vidéos cumulent plus d'un million de vues, toutes plateformes confondues.</p>
+        <p>Ce que je préfère, c'est la post-production. Un projet a demandé du temps, du travail, de la réflexion, et c'est là que tout se rejoint pour donner enfin ce qu'on voulait faire ressentir au départ. C'est l'étape où une idée devient réelle.</p>
+      </div>
+      <ul class="dates">
+        <li><span>2025 à aujourd'hui</span><b>Vidéaste et monteur freelance</b>Booshi, Magic Pass, Tonieau, Lina Degeldger</li>
+        <li><span>2024 à 2025</span><b>Bachelor Audiovisuel en alternance</b>Sophia Ynov Campus, et chargé de production vidéo à la Mission Locale Antipolis</li>
+        <li><span>2021 à 2023</span><b>BUT Métiers du Multimédia et de l'Internet</b>Université de Toulon</li>
+        <li><span>2020 à 2023</span><b>Stages en graphisme, montage et réseaux sociaux</b>Cicadas Gaming, Ma Tennis Box, Le Kube Lounge</li>
+        <li><span>Tournage</span><b>Sony A7C II, 24-70 mm f/2.8 GM II, 24 mm f/1.4 GM</b>Stabilisateur DJI RS4 Mini, drone DJI Mini 3 Pro</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="bloc contact" id="contact">
+    <div class="bloc-tete">
+      <h2>Contact</h2>
+      <span class="decor-tete" aria-hidden="true"><span class="flot outil" style="--t:3.500rem;--r:8deg;--p:18"><i><b class="glace" style="--img:url(assets/outils-verre/plume.webp)"><span></span></b></i></span><span class="flot cle" style="--p:34"><i><b class="glace" style="--img:url(assets/outils-verre/cle.webp)"><span></span></b></i></span></span>
+    </div>
+    <p class="mail"><a href="mailto:rayhencontact@gmail.com">rayhencontact@gmail.com</a></p>
+    <p class="lieu">Basé à Antibes, prêt à m'installer à Paris. Un poste, un projet, une question : écris-moi.</p>
+    <p class="liens">
+      <a class="bouton plein" href="assets/Rayhen-Touila_CV.pdf" data-voir="assets/Rayhen-Touila_CV-1.jpg,assets/Rayhen-Touila_CV-2.jpg" data-legende="CV de Rayhen Touila" data-telecharger="assets/Rayhen-Touila_CV.pdf">Voir le CV</a>
+    </p>
+  </section>
+</main>
+
+<!-- Visionneuse : le CV et les planches s'ouvrent ici, sans quitter la page -->
+<dialog class="visionneuse" id="visionneuse" aria-label="Aperçu">
+  <div class="visionneuse-barre">
+    <p id="visionneuse-legende"></p>
+    <a class="bouton plein" id="visionneuse-telecharger" download hidden>Télécharger le PDF</a>
+    <form method="dialog"><button class="bouton" type="submit">Fermer</button></form>
+  </div>
+  <div class="visionneuse-page" id="visionneuse-page"></div>
+</dialog>
+
+<script src="main.js?v=43"></script>
+<script src="outils.js?v=7" defer></script>
+<script type="module" src="clavier.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Icônes d'outils du site (sélection, plume, texte, main, pipette, recadrage, pinceau, tampon, gomme, déplacement, loupe, ciseaux) :
+Spectrum workflow icons, © Adobe, paquet @adobe/spectrum-css-workflow-icons 5.0.0.
+Distribuées sous licence Apache 2.0 : https://www.apache.org/licenses/LICENSE-2.0
+Modifications : les tracés ont été extrudés et rendus en verre, en 3D, dans Blender.
