@@ -655,18 +655,26 @@ if (flots.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     };
     const relancer = () => { if (!enRoute && !coupe) { enRoute = true; requestAnimationFrame(eclairer); } };
     addEventListener('pointermove', (e) => { cible.x = e.clientX; cible.y = e.clientY; bouge = true; relancer(); }, { passive: true });
-    addEventListener('scroll', relancer, { passive: true });
     relancer();
   }
   let attente = false;
   const glisser = () => {
     attente = false;
+    // La place de chaque élément dans la page est mesurée une fois (et après un redimensionnement) :
+    // pendant le défilement, on ne demande plus rien au navigateur, on calcule à partir de la position de la page.
     const liste = [...visibles];
-    const hauts = liste.map((f) => f.getBoundingClientRect().top);
-    liste.forEach((f, n) => { const v = ((hauts[n] - innerHeight / 2) / innerHeight).toFixed(2); if (f.vsy !== v) { f.vsy = v; f.style.setProperty('--sy', v); } });
+    const aMesurer = liste.filter((f) => f.hautPage === undefined);
+    if (aMesurer.length) {
+      const hauts = aMesurer.map((f) => f.parentElement.getBoundingClientRect().top + f.offsetTop);
+      aMesurer.forEach((f, n) => { f.hautPage = hauts[n] + scrollY; });
+    }
+    liste.forEach((f) => { const v = ((f.hautPage - scrollY - innerHeight / 2) / innerHeight).toFixed(2); if (f.vsy !== v) { f.vsy = v; f.style.setProperty('--sy', v); } });
   };
   // Après un saut dans la page (clic dans la barre de lecture), un élément qui vient d'entrer à l'écran doit être recalé tout de suite.
   function recaler() { if (!attente) { attente = true; requestAnimationFrame(glisser); } }
   addEventListener('scroll', recaler, { passive: true });
+  const remesurer = () => { flots.forEach((f) => { f.hautPage = undefined; }); recaler(); };
+  addEventListener('resize', remesurer, { passive: true });
+  addEventListener('load', remesurer);
   glisser();
 }
